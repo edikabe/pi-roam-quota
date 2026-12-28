@@ -17,7 +17,7 @@ export default defineFacet((host, facet) => {
 	});
 	host.serve(
 		WorkerFeed,
-		(_params, _principal, _admitted, self) => {
+		(params, _principal, _admitted, self) => {
 			const settings = self.registry(SessionSettings);
 			const state = self.writable(false);
 			self.onLive(async (ctx) => {
@@ -27,7 +27,7 @@ export default defineFacet((host, facet) => {
 					const provider = held.find((h) => h.thing === choice?.provider);
 					state.set(
 						provider !== undefined &&
-							supported(provider.kind, provider.ref.info.value, provider.granted.has("use")),
+							supported(provider.kind, provider.ref.info.value, provider.granted.has("use"), params),
 					);
 				};
 				listeners.add(run);

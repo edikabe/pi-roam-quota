@@ -1,5 +1,6 @@
 import type { Snapshot } from "./feed.ts";
 import type { labels } from "./messages.ts";
+import { defaults, interval } from "./preferences.ts";
 export function ringColor(remaining: number) {
 	return remaining <= 10 ? "#ed6269" : remaining <= 25 ? "#e6a438" : "#35b59a";
 }
@@ -8,9 +9,10 @@ export function display(
 	locale: string | undefined,
 	t: (key: keyof typeof labels.en) => string,
 	now: number,
+	minutes: number = defaults.minutes,
 ) {
 	const { at, rows } = report;
-	if (at <= 0 || now - at > 600000 || rows.some((r) => r.reset > 0 && r.reset <= now))
+	if (at <= 0 || now - at > interval(minutes) * 2 || rows.some((r) => r.reset > 0 && r.reset <= now))
 		return {
 			title: t(at === 0 ? "loading" : "error"),
 			lines: [{ text: at === 0 ? "Codex …" : "Codex —", remaining: null }],

@@ -1,6 +1,12 @@
 import { quotaPlugin as quota } from "./plugin.ts";
 export const labels = {
 	en: {
+		title: "Codex Quota",
+		open: "Open quota settings",
+		providers: "Show the gauge for",
+		scope: "These switches only control the gauge. They do not disconnect providers or change your model.",
+		refresh: "Automatic refresh",
+		frequency: "Interval",
 		cli: "Local Codex account · may differ from this session",
 		error: "Local Codex quota unavailable. Check your Codex ChatGPT sign-in.",
 		remaining: "Remaining Codex quota",
@@ -11,6 +17,12 @@ export const labels = {
 		loading: "Loading Codex usage…",
 	},
 	fr: {
+		title: "Codex Quota",
+		open: "Ouvrir les réglages des quotas",
+		providers: "Afficher la jauge pour",
+		scope: "Ces interrupteurs concernent uniquement la jauge. Ils ne déconnectent aucun fournisseur et ne changent pas ton modèle.",
+		refresh: "Actualisation automatique",
+		frequency: "Fréquence",
 		cli: "Compte Codex local · peut différer de celui de la session",
 		error: "Quota local indisponible. Vérifie ta connexion ChatGPT dans Codex.",
 		remaining: "Quota Codex restant",

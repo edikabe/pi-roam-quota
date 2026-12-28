@@ -3,5 +3,5 @@
 	"title": "Codex Quota",
 	"version": "0.1.0",
 	"description": "Codex usage in the Coding sidebar.",
-	"requires": ["pi.coding", "pi.sessions", "pi.providers", "pi.harness"]
+	"requires": ["pi.coding", "pi.sessions", "pi.providers", "pi.harness", "pi.preferences", "pi.chrome"]
 }

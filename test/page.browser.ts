@@ -17,7 +17,7 @@ import {
 } from "@earendil-works/pi-roam/v1/testing";
 
 for (const providerType of ["openai", "openai-codex"])
-	test(`${providerType}: expanded foot, live language, collapse and restore`, { skip: BROWSER_SKIP }, async (t) => {
+	test(`${providerType}: settings, persistence, language and session changes`, { skip: BROWSER_SKIP }, async (t) => {
 		const dir = await mkdtemp(join(tmpdir(), "quota-"));
 		t.after(() => rm(dir, { recursive: true, force: true }));
 		await cp(join(import.meta.dirname, ".."), dir, {
@@ -30,7 +30,7 @@ for (const providerType of ["openai", "openai-codex"])
 		);
 		await appendFile(
 			join(dir, "src/selection.ts"),
-			`\nconst original=supported;supported = (kind,_info,use)=>kind==='pi.test-model-provider.faux' && original('pi.providers.${providerType}',{providerType:'${providerType}',method:'oauth'},use);\n`,
+			`\nconst original=supported;supported = (kind,_info,use,enabled)=>kind==='pi.test-model-provider.faux' && original('pi.providers.${providerType}',{providerType:'${providerType}',method:'oauth'},use,enabled);\n`,
 		);
 		const page = await openPage({ plugins: [TEST_MODEL_PROVIDER, dir], as: owner, viewport: DESKTOP }, ctx);
 		t.after(() => page.close(ctx));
@@ -67,13 +67,30 @@ for (const providerType of ["openai", "openai-codex"])
 		const other = await make(null);
 		await page.open(`/at/w/${session}?app=pi.coding.app`);
 		const b = page.browser;
-		const badge = `document.querySelector('[data-coding-rail-foot] [role=img][title]')`;
+		const badge = `document.querySelector('[data-coding-rail-foot] [data-quota-badge]')`;
 		try {
 			await b.wait(
 				`${badge}?.innerText.includes('84% · 7d') && ${badge}.querySelector('circle[pathLength]')?.getAttribute('stroke-dasharray')==='84 100'`,
 			);
 			await b.wait(`${badge}?.title.includes('Local Codex account')===true`);
+			await b.click("[data-quota-badge]");
+			const select = "document.querySelector('[data-quota-interval]')";
+			await b.wait(`${select}?.value==='5'&&document.body.innerText.includes('Automatic refresh')`);
+			await b.evaluate(
+				`(()=>{const s=${select};s.value='1';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()`,
+			);
+			await b.wait(`${select}?.value==='1'&&!${select}.disabled`);
 			await language("fr");
+			await b.wait(`document.body.innerText.includes('Actualisation automatique')`);
+			const key = providerType === "openai" ? "openai" : "codex";
+			const toggle = `[data-quota-provider=${key}]`;
+			await b.click(toggle);
+			await b.wait(`!${badge}&&!${select}.disabled`);
+			await page.open(`/at/w/${session}?app=pi.coding.app&modal=pi.chrome.me/codex-quota`);
+			await b.wait(`${select}?.value==='1'&&!${badge}`);
+			await b.click(toggle);
+			await b.wait(`${badge}?.innerText.endsWith('% · 7j')`);
+			await page.open(`/at/w/${session}?app=pi.coding.app`);
 			await b.wait(`${badge}?.innerText.endsWith('% · 7j')`);
 			await b.click("[data-coding-rail-collapse]");
 			await b.wait(`!${badge}`);

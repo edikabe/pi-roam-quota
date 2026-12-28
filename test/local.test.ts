@@ -110,7 +110,7 @@ test("a stale local answer cannot replace a different session, including after s
 	const last = sink.change(true);
 	sink.stop();
 	await last;
-	assert.equal(events.at(-1)?.at, 0);
+	assert.equal(events.at(-1), sample);
 });
 test("source and failure name the local Codex account", () => {
 	for (const lang of ["en", "fr"] as const) {

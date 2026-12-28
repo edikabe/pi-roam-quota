@@ -1,5 +1,6 @@
 import { arr, bool, num, obj, Server, Session, SessionId, type Static } from "@earendil-works/pi-roam/v1";
 import { quotaPlugin as quota } from "./plugin.ts";
+import { fields, providers } from "./preferences.ts";
 
 export const Report = obj({
 	at: num(),
@@ -7,16 +8,16 @@ export const Report = obj({
 });
 export type Snapshot = Static<typeof Report>;
 export const Feed = quota.remote("session-usage", {
-	version: 4,
-	params: { session: SessionId },
+	version: 5,
+	params: { session: SessionId, ...fields },
 	hostAddress: () => Server(),
 	admission: obj({}),
 	state: { report: Report },
 	methods: {},
 });
 export const WorkerFeed = quota.remote("worker-usage", {
-	version: 4,
-	params: { session: SessionId },
+	version: 5,
+	params: { session: SessionId, ...providers },
 	hostAddress: ({ session }) => Session({ session }),
 	admission: obj({}),
 	state: { enabled: bool() },

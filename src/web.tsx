@@ -6,9 +6,11 @@ import {
 	Translations,
 	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
+import { MyPreferences, readPreferenceValue } from "@earendil-works/pi-roam/v1/preferences";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	createPortal,
+	MonitoringIcon,
 	pageHold,
 	useHeld,
 	useMe,
@@ -16,16 +18,27 @@ import {
 	usePageView,
 	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
-import { useDrawnPage } from "@earendil-works/pi-roam/v1/web/kit";
+import { MeModalRoute } from "@earendil-works/pi-roam/v1/web/chrome";
+import { openModalRoute, useDrawnPage } from "@earendil-works/pi-roam/v1/web/kit";
+import { preferenceSection } from "@earendil-works/pi-roam/v1/web/preferences";
 import { useEffect, useState } from "react";
 import { display, ringColor } from "./display.ts";
 import { Feed } from "./feed.ts";
 import { messages } from "./messages.ts";
 import { quotaPlugin as quota } from "./plugin.ts";
+import { type Options, preferences, section } from "./preferences.ts";
+import { Settings } from "./settings.tsx";
 
+const CURRENT = ["current"] as const;
 const READ = ["report"] as const;
 function Badge({ session }: { session: SessionId }) {
-	const hold = useHeld(Feed, { session }, READ);
+	const pref = useHeld(MyPreferences, { key: preferences.name }, CURRENT);
+	if (pref.kind !== "ready") return null;
+	const options = readPreferenceValue(preferences, pref.held.data.current);
+	return options.openai || options.codex ? <Meter session={session} options={options} /> : null;
+}
+function Meter({ session, options }: { session: SessionId; options: Options }) {
+	const hold = useHeld(Feed, { session, ...options }, READ);
 	const { locale, t } = useMessages(messages);
 	const [now, setNow] = useState(Date.now);
 	useEffect(() => {
@@ -33,14 +46,22 @@ function Badge({ session }: { session: SessionId }) {
 		return () => clearInterval(timer);
 	}, []);
 	if (hold.kind !== "ready" || hold.held.data.report.at === -2) return null;
-	const { lines, title } = display(hold.held.data.report, locale, t, now);
+	const { lines, title } = display(hold.held.data.report, locale, t, now, options.minutes);
 	return (
-		<span
-			role="img"
-			title={title}
-			aria-label={title}
+		<button
+			type="button"
+			data-quota-badge=""
+			onClick={() => openModalRoute(MeModalRoute, [section])}
+			title={`${title}\n${t("open")}`}
+			aria-label={`${t("open")} · ${title}`}
 			style={{
 				display: "grid",
+				background: "transparent",
+				color: "inherit",
+				fontFamily: "inherit",
+				border: 0,
+				cursor: "pointer",
+				padding: "2px 0",
 				fontSize: 11,
 				lineHeight: "13px",
 				fontVariantNumeric: "tabular-nums",
@@ -75,7 +96,7 @@ function Badge({ session }: { session: SessionId }) {
 					{line.text}
 				</span>
 			))}
-		</span>
+		</button>
 	);
 }
 function Placement({ session }: { session: SessionId }) {
@@ -127,6 +148,12 @@ function Mount() {
 }
 export default defineFacet((host, self) => {
 	self.contribute(Translations, messages.translations);
+	preferenceSection(self, {
+		name: section,
+		icon: MonitoringIcon,
+		title: messages.message("title"),
+		component: Settings,
+	});
 	contribute(host, quota.id("page"), (live) => {
 		pageHold(live, Mount);
 	});

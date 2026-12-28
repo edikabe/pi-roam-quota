@@ -1,13 +1,29 @@
 # Codex Quota
 
-[English](README.md) · [Feuille de route](ROADMAP.md)
+[English](README.md) · [Historique](CHANGELOG.md) · [Feuille de route](https://github.com/edikabe/pi-roam-quota/blob/main/ROADMAP.md)
 
-Pour Pi Roam 1.12. Seuls les propriétaires de Pi ayant accès en lecture à la session ouverte voient la jauge. Le pied de barre déplié de Coding suit la conversation principale, pas les sous-agents. Sans session ou fournisseur compatible, la jauge disparaît.
+**Consulte ton quota Codex restant dans la barre latérale de Coding.** La jauge affiche les périodes de 5 heures et de 7 jours disponibles. Clique dessus pour choisir les fournisseurs et la fréquence des relevés.
 
-La jauge affiche le **quota de l’abonnement**, pas les crédits API. Les deux fournisseurs intégrés exigent OAuth et le droit d’utilisation. Pas de jauge avec une clé API ou un autre fournisseur.
+## Installation
 
-Pour **OpenAI** et **OpenAI Codex** avec connexion ChatGPT, le client `@openai/codex` fourni lance [App Server](https://developers.openai.com/codex/app-server/) via stdio sur le serveur Pi. Pas d’installation globale. La jauge utilise le compte Codex local de cette machine, **qui peut différer de celui de la session**. L’infobulle le précise. Les propriétaires ayant accès à la session peuvent voir ce quota local. Installe les dépendances npm facultatives de ta plateforme et connecte-toi localement à Codex avec ChatGPT (depuis le projet : `./node_modules/.bin/codex login`). Aucune conversation ni demande de génération n’est envoyée. Les onglets partagent un cache temporaire en mémoire.
+Dans Pi Roam 1.12 ou version ultérieure (1.x), ouvre **Plugins → Ajouter un plugin** et colle :
 
-Actualisée toutes les cinq minutes pendant l’affichage, la jauge indique le quota restant (84 % · 7j), passe à l’orange à 25 % puis au rouge à 10 %. La durée désigne la période (5h ou 7j), pas un compte à rebours. Survole la jauge pour voir les réinitialisations. Un tiret signifie indisponible. Le placement dépend des marqueurs DOM du pied de barre de Coding.
+```text
+git:github.com/edikabe/pi-roam-quota
+```
 
-Développement : `npm ci`, `npm test`, `npm run check`, `npm run test:page` (Chrome, fournisseur simulé).
+Connecte-toi à Codex avec ChatGPT sur la machine qui héberge Pi Roam. **La jauge affiche le quota du compte Codex local de cette machine**, qui peut différer du compte de ta session. Utilise le même compte pour que les chiffres correspondent. Le plugin ne consulte pas les crédits API.
+
+## Utiliser la jauge
+
+Ouvre une session utilisant **OpenAI** ou **OpenAI Codex** avec OAuth et le droit d’utilisation. Seuls les propriétaires de Pi ayant accès en lecture à la session voient la jauge. Elle suit la conversation principale. Elle reste masquée si la barre est repliée, hors session, avec une clé API ou avec un fournisseur non pris en charge.
+
+- **84 % · 7j** signifie qu’il reste 84 % du quota hebdomadaire, pas que la réinitialisation aura lieu dans sept jours. Survole la jauge pour voir les réinitialisations et l’heure du dernier relevé. Elle passe à l’orange à 25 % puis au rouge à 10 %.
+- Clique sur la jauge ou ouvre **Tes préférences → Codex Quota**. Les deux fournisseurs sont activés par défaut. Choisis un intervalle de 1 à 30 minutes (5 par défaut). Désactiver un fournisseur masque sa jauge et arrête ses relevés sans le déconnecter.
+- Un tiret signifie qu’aucun relevé valide n’est disponible. Vérifie la connexion Codex locale et la dépendance npm native de ta plateforme. Depuis le projet de développement, utilise `./node_modules/.bin/codex login` pour te connecter.
+
+## Données et développement
+
+Le client `@openai/codex` fourni lance [Codex App Server](https://developers.openai.com/codex/app-server/) via stdio. Aucune installation globale n’est nécessaire. Le plugin demande l’état du compte et les quotas, sans solliciter le modèle. Il n’envoie pas la conversation et ne demande pas le jeton OAuth de Pi. Les onglets partagent un cache temporaire en mémoire. Le placement dépend des marqueurs DOM du pied de barre de Coding.
+
+Exécute `npm ci` avec les dépendances facultatives, `npm test`, `npm run check` et `npm run test:page` (Chrome, fournisseurs simulés).
